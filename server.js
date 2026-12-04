@@ -1,7 +1,9 @@
+require('dotenv').config();            // nouveau : charge les variables du fichier .env
 const express = require('express');
+const connectDB = require('./config/db'); // nouveau
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Permet à Express de lire le JSON envoyé dans le corps des requêtes
 app.use(express.json());
@@ -165,6 +167,9 @@ app.delete('/catways/:id/reservations/:idReservation', catwayExiste, (req, res) 
   res.status(204).send();
 });
 
-app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://localhost:${PORT}`);
+// On se connecte d'abord à la base, puis on démarre le serveur
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  });
 });
