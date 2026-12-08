@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: routes/reservations.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: routes/reservations.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Routes de l'API pour les réservations (sous-ressource des catways).
+ * @module routes/reservations
+ */
+const express = require('express');
+const mongoose = require('mongoose');
+const Catway = require('../models/catway');
+const Reservation = require('../models/reservation');
+
+// mergeParams : permet de lire le :id du catway, défini dans server.js
+const router = express.Router({ mergeParams: true });
+
+/**
+ * Transforme les erreurs de validation Mongoose en un message lisible.
+ * @param {Error} error - Erreur levée par Mongoose
+ * @returns {string} Les messages d'erreur séparés par des virgules
+ */
+function messageValidation(error) {
+  return Object.values(error.errors)
+    .map((e) => (e.name === 'CastError' ? `Valeur invalide pour ${e.path}` : e.message))
+    .join(', ');
+}
+
+/**
+ * Middleware : vérifie que le catway de l'URL existe.
+ * Si oui, range son numéro dans req.catwayNumber pour les routes suivantes.
+ */
+async function catwayExiste(req, res, next) {
+  const numero = Number(req.params.id);
+  if (!Number.isInteger(numero) || numero &lt;= 0) {
+    return res.status(400).json({ message: 'Numéro de catway invalide' });
+  }
+  try {
+    const existe = await Catway.exists({ catwayNumber: numero });
+    if (!existe) return res.status(404).json({ message: 'Catway introuvable' });
+    req.catwayNumber = numero;
+    next();
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+}
+
+/**
+ * Middleware : vérifie que :idReservation a le format d'un identifiant MongoDB.
+ */
+function idValide(req, res, next) {
+  if (!mongoose.isValidObjectId(req.params.idReservation)) {
+    return res.status(400).json({ message: 'Identifiant de réservation invalide' });
+  }
+  next();
+}
+
+// catwayExiste s'applique à toutes les routes de ce fichier
+router.use(catwayExiste);
+
+/**
+ * GET /catways/:id/reservations : réservations du catway, par date de début
+ */
+router.get('/', async (req, res) => {
+  try {
+    const reservations = await Reservation.find({ catwayNumber: req.catwayNumber }).sort({ startDate: 1 });
+    res.json(reservations);
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+/**
+ * GET /catways/:id/reservations/:idReservation : détail d'une réservation
+ */
+router.get('/:idReservation', idValide, async (req, res) => {
+  try {
+    const reservation = await Reservation.findOne({
+      _id: req.params.idReservation,
+      catwayNumber: req.catwayNumber
+    });
+    if (!reservation) return res.status(404).json({ message: 'Réservation introuvable' });
+    res.json(reservation);
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+/**
+ * POST /catways/:id/reservations : création d'une réservation
+ */
+router.post('/', async (req, res) => {
+  const { clientName, boatName, startDate, endDate } = req.body;
+  try {
+    const reservation = await Reservation.create({
+      catwayNumber: req.catwayNumber, // le numéro vient de l'URL, pas du corps
+      clientName,
+      boatName,
+      startDate,
+      endDate
+    });
+    res.status(201).json(reservation);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: messageValidation(error) });
+    }
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+/**
+ * PUT /catways/:id/reservations/:idReservation : modification d'une réservation
+ */
+router.put('/:idReservation', idValide, async (req, res) => {
+  try {
+    const reservation = await Reservation.findOne({
+      _id: req.params.idReservation,
+      catwayNumber: req.catwayNumber
+    });
+    if (!reservation) return res.status(404).json({ message: 'Réservation introuvable' });
+
+    const { clientName, boatName, startDate, endDate } = req.body;
+    // On ne modifie que les champs envoyés
+    if (clientName !== undefined) reservation.clientName = clientName;
+    if (boatName !== undefined) reservation.boatName = boatName;
+    if (startDate !== undefined) reservation.startDate = startDate;
+    if (endDate !== undefined) reservation.endDate = endDate;
+
+    await reservation.save(); // vérifie à nouveau toutes les règles du modèle
+    res.json(reservation);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: messageValidation(error) });
+    }
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+/**
+ * DELETE /catways/:id/reservations/:idReservation : suppression d'une réservation
+ */
+router.delete('/:idReservation', idValide, async (req, res) => {
+  try {
+    const reservation = await Reservation.findOneAndDelete({
+      _id: req.params.idReservation,
+      catwayNumber: req.catwayNumber
+    });
+    if (!reservation) return res.status(404).json({ message: 'Réservation introuvable' });
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+module.exports = router;</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_db.html">config/db</a></li><li><a href="module-middleware_auth.html">middleware/auth</a></li><li><a href="module-models_catway.html">models/catway</a></li><li><a href="module-models_reservation.html">models/reservation</a></li><li><a href="module-models_user.html">models/user</a></li><li><a href="module-routes_auth.html">routes/auth</a></li><li><a href="module-routes_catways.html">routes/catways</a></li><li><a href="module-routes_pages.html">routes/pages</a></li><li><a href="module-routes_reservations.html">routes/reservations</a></li><li><a href="module-routes_users.html">routes/users</a></li><li><a href="module-scripts_create-admin.html">scripts/create-admin</a></li><li><a href="module-scripts_seed.html">scripts/seed</a></li><li><a href="module-server.html">server</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

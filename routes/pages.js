@@ -1,3 +1,7 @@
+/**
+ * Pages du site (accueil, tableau de bord, gestion, documentation).
+ * @module routes/pages
+ */
 const express = require('express');
 const { verifierConnexionPage } = require('../middleware/auth');
 const Reservation = require('../models/reservation');
@@ -24,7 +28,7 @@ function messageErreur(error) {
 
 /**
  * Redirige vers une page avec un message de réussite ou d'erreur dans l'adresse.
- * @param {import('express').Response} res - Réponse Express
+ * @param {Object} res - Réponse Express
  * @param {string} page - Adresse de la page
  * @param {'succes'|'erreur'} type - Type de message
  * @param {string} message - Texte du message

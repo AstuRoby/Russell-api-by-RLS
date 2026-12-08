@@ -1,3 +1,7 @@
+/**
+ * Modèle Mongoose des utilisateurs (mot de passe haché).
+ * @module models/user
+ */
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 

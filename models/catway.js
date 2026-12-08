@@ -1,3 +1,7 @@
+/**
+ * Modèle Mongoose des catways.
+ * @module models/catway
+ */
 const mongoose = require('mongoose');
 
 /**

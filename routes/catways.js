@@ -1,3 +1,7 @@
+/**
+ * Routes de l'API pour les catways.
+ * @module routes/catways
+ */
 const express = require('express');
 const Catway = require('../models/catway');
 

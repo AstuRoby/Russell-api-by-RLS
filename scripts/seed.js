@@ -1,3 +1,7 @@
+/**
+ * Script d'import des données de départ (catways et réservations).
+ * @module scripts/seed
+ */
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Catway = require('../models/catway');

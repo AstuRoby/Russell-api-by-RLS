@@ -1,9 +1,14 @@
+/**
+ * Middlewares de vérification de la connexion (jeton JWT).
+ * @module middleware/auth
+ */
+
 const jwt = require('jsonwebtoken');
 
 /**
  * Lit et vérifie le jeton de connexion de la requête
  * (cookie "token" ou en-tête "Authorization: Bearer <jeton>").
- * @param {import('express').Request} req - Requête reçue
+ * @param {Object} req - Requête reçue
  * @returns {Object|null} Les infos de l'utilisateur ({ id, username, email }), ou null si non connecté
  */
 function lireUtilisateur(req) {

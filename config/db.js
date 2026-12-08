@@ -1,3 +1,8 @@
+/**
+ * Connexion à la base de données MongoDB.
+ * @module config/db
+ */
+
 const mongoose = require('mongoose');
 
 /**

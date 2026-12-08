@@ -1,3 +1,8 @@
+/**
+ * Modèle Mongoose des réservations.
+ * @module models/reservation
+ */
+
 const mongoose = require('mongoose');
 
 /**

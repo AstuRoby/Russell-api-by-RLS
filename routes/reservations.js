@@ -1,3 +1,7 @@
+/**
+ * Routes de l'API pour les réservations (sous-ressource des catways).
+ * @module routes/reservations
+ */
 const express = require('express');
 const mongoose = require('mongoose');
 const Catway = require('../models/catway');

@@ -1,0 +1,5 @@
+{
+  "source": { "include": ["server.js", "config", "middleware", "models", "routes", "scripts"] },
+  "opts": { "destination": "public/jsdoc", "recurse": true, "encoding": "utf8" },
+  "templates": { "default": { "includeDate": false } }
+}

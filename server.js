@@ -1,3 +1,8 @@
+/**
+ * Point d'entrée de l'application : configuration d'Express, des pages et des routes de l'API.
+ * @module server
+ */
+
 require('dotenv').config();            // nouveau : charge les variables du fichier .env
 const express = require('express');
 const connectDB = require('./config/db'); // nouveau

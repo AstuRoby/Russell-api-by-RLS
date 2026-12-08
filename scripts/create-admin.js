@@ -1,3 +1,7 @@
+/**
+ * Script de création du compte administrateur.
+ * @module scripts/create-admin
+ */
 require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('../models/user');

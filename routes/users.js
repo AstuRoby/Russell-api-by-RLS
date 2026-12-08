@@ -1,3 +1,7 @@
+/**
+ * Routes de l'API pour les utilisateurs.
+ * @module routes/users
+ */
 const express = require('express');
 const User = require('../models/user');
 
