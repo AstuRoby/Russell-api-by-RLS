@@ -171,3 +171,9 @@ button.danger {
 button.danger:hover { 
   background: #c9302c;
 }
+/* Cellule avec plusieurs actions (lien + bouton) */
+td.actions { 
+  display: flex; 
+  gap: 0.8rem; 
+  align-items: center; 
+}

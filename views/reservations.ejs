@@ -1,0 +1,71 @@
+<%- include('partials/head') %>
+<%- include('partials/menu') %>
+
+<main>
+  <h1>Gestion des réservations</h1>
+
+  <% if (succes) { %><p class="succes"><%= succes %></p><% } %>
+  <% if (erreur) { %><p class="erreur"><%= erreur %></p><% } %>
+
+  <section class="carte">
+    <h2>Nouvelle réservation</h2>
+    <form method="POST" action="/dashboard/reservations">
+      <label for="catwayNumber">Catway</label>
+      <select id="catwayNumber" name="catwayNumber" required>
+        <% catways.forEach((c) => { %>
+          <option value="<%= c.catwayNumber %>">n°<%= c.catwayNumber %> (<%= c.catwayType %>)</option>
+        <% }) %>
+      </select>
+
+      <label for="clientName">Nom du client</label>
+      <input type="text" id="clientName" name="clientName" required>
+
+      <label for="boatName">Nom du bateau</label>
+      <input type="text" id="boatName" name="boatName" required>
+
+      <label for="startDate">Date de début</label>
+      <input type="date" id="startDate" name="startDate" required>
+
+      <label for="endDate">Date de fin</label>
+      <input type="date" id="endDate" name="endDate" required>
+
+      <button type="submit">Créer la réservation</button>
+    </form>
+  </section>
+
+  <section class="carte">
+    <h2>Liste des réservations (<%= reservations.length %>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Catway</th>
+          <th>Client</th>
+          <th>Bateau</th>
+          <th>Début</th>
+          <th>Fin</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% reservations.forEach((r) => { %>
+          <tr>
+            <td><%= r.catwayNumber %></td>
+            <td><%= r.clientName %></td>
+            <td><%= r.boatName %></td>
+            <td><%= r.startDate.toLocaleDateString('fr-FR') %></td>
+            <td><%= r.endDate.toLocaleDateString('fr-FR') %></td>
+            <td class="actions">
+              <a href="/dashboard/reservations/<%= r._id %>">Détails</a>
+              <form method="POST" action="/dashboard/reservations/<%= r._id %>/supprimer" class="en-ligne"
+                    onsubmit="return confirm('Supprimer la réservation de <%= r.clientName %> ?');">
+                <button type="submit" class="danger">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

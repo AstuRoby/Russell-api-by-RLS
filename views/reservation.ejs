@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<%- include('partials/menu') %>
+
+<main>
+  <p><a href="/dashboard/reservations">← Retour à la liste</a></p>
+  <h1>Réservation de <%= reservation.clientName %></h1>
+
+  <% if (erreur) { %><p class="erreur"><%= erreur %></p><% } %>
+
+  <section class="carte">
+    <h2>Détails</h2>
+    <p><strong>Catway :</strong> n°<%= reservation.catwayNumber %></p>
+    <p><strong>Client :</strong> <%= reservation.clientName %></p>
+    <p><strong>Bateau :</strong> <%= reservation.boatName %></p>
+    <p><strong>Du</strong> <%= reservation.startDate.toLocaleDateString('fr-FR') %>
+       <strong>au</strong> <%= reservation.endDate.toLocaleDateString('fr-FR') %></p>
+  </section>
+
+  <section class="carte">
+    <h2>Modifier</h2>
+    <form method="POST" action="/dashboard/reservations/<%= reservation._id %>/modifier">
+      <label for="catwayNumber">Catway</label>
+      <select id="catwayNumber" name="catwayNumber" required>
+        <% catways.forEach((c) => { %>
+          <option value="<%= c.catwayNumber %>" <%= c.catwayNumber === reservation.catwayNumber ? 'selected' : '' %>>
+            n°<%= c.catwayNumber %> (<%= c.catwayType %>)
+          </option>
+        <% }) %>
+      </select>
+
+      <label for="clientName">Nom du client</label>
+      <input type="text" id="clientName" name="clientName" value="<%= reservation.clientName %>" required>
+
+      <label for="boatName">Nom du bateau</label>
+      <input type="text" id="boatName" name="boatName" value="<%= reservation.boatName %>" required>
+
+      <label for="startDate">Date de début</label>
+      <input type="date" id="startDate" name="startDate"
+             value="<%= reservation.startDate.toISOString().slice(0, 10) %>" required>
+
+      <label for="endDate">Date de fin</label>
+      <input type="date" id="endDate" name="endDate"
+             value="<%= reservation.endDate.toISOString().slice(0, 10) %>" required>
+
+      <button type="submit">Enregistrer les modifications</button>
+    </form>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

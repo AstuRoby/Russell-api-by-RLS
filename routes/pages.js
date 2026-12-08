@@ -2,6 +2,7 @@ const express = require('express');
 const { verifierConnexionPage } = require('../middleware/auth');
 const Reservation = require('../models/reservation');
 const Catway = require('../models/catway');
+const mongoose = require('mongoose');
 
 const router = express.Router();
 
@@ -115,6 +116,109 @@ router.post('/dashboard/catways/:id/supprimer', verifierConnexionPage, async (re
     retour(res, '/dashboard/catways', 'succes', `Catway n°${catway.catwayNumber} supprimé`);
   } catch (error) {
     retour(res, '/dashboard/catways', 'erreur', messageErreur(error));
+  }
+});
+/**
+ * GET /dashboard/reservations : liste des réservations et formulaire de création
+ */
+router.get('/dashboard/reservations', verifierConnexionPage, async (req, res) => {
+  try {
+    // Les deux recherches sont lancées en même temps
+    const [reservations, catways] = await Promise.all([
+      Reservation.find().sort({ startDate: -1 }),
+      Catway.find().sort({ catwayNumber: 1 })
+    ]);
+    res.render('reservations', {
+      titre: 'Réservations',
+      reservations,
+      catways,
+      succes: req.query.succes,
+      erreur: req.query.erreur
+    });
+  } catch (error) {
+    res.status(500).send('Erreur serveur');
+  }
+});
+
+/**
+ * POST /dashboard/reservations : création d'une réservation
+ */
+router.post('/dashboard/reservations', verifierConnexionPage, async (req, res) => {
+  const { catwayNumber, clientName, boatName, startDate, endDate } = req.body;
+  try {
+    if (!(await Catway.exists({ catwayNumber: Number(catwayNumber) }))) {
+      return retour(res, '/dashboard/reservations', 'erreur', 'Catway introuvable');
+    }
+    await Reservation.create({ catwayNumber, clientName, boatName, startDate, endDate });
+    retour(res, '/dashboard/reservations', 'succes', `Réservation de ${clientName} créée`);
+  } catch (error) {
+    retour(res, '/dashboard/reservations', 'erreur', messageErreur(error));
+  }
+});
+
+/**
+ * GET /dashboard/reservations/:id : détail d'une réservation et formulaire de modification
+ */
+router.get('/dashboard/reservations/:id', verifierConnexionPage, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+  }
+  try {
+    const [reservation, catways] = await Promise.all([
+      Reservation.findById(req.params.id),
+      Catway.find().sort({ catwayNumber: 1 })
+    ]);
+    if (!reservation) return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+
+    res.render('reservation', {
+      titre: 'Détail de la réservation',
+      reservation,
+      catways,
+      erreur: req.query.erreur
+    });
+  } catch (error) {
+    res.status(500).send('Erreur serveur');
+  }
+});
+
+/**
+ * POST /dashboard/reservations/:id/modifier : modification d'une réservation
+ */
+router.post('/dashboard/reservations/:id/modifier', verifierConnexionPage, async (req, res) => {
+  const page = `/dashboard/reservations/${req.params.id}`;
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+  }
+  try {
+    const reservation = await Reservation.findById(req.params.id);
+    if (!reservation) return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+
+    const { catwayNumber, clientName, boatName, startDate, endDate } = req.body;
+    if (!(await Catway.exists({ catwayNumber: Number(catwayNumber) }))) {
+      return retour(res, page, 'erreur', 'Catway introuvable');
+    }
+
+    Object.assign(reservation, { catwayNumber, clientName, boatName, startDate, endDate });
+    await reservation.save(); // revérifie toutes les règles, dont fin > début
+    retour(res, '/dashboard/reservations', 'succes', `Réservation de ${reservation.clientName} modifiée`);
+  } catch (error) {
+    retour(res, page, 'erreur', messageErreur(error));
+  }
+});
+
+/**
+ * POST /dashboard/reservations/:id/supprimer : suppression d'une réservation
+ */
+router.post('/dashboard/reservations/:id/supprimer', verifierConnexionPage, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+  }
+  try {
+    const reservation = await Reservation.findByIdAndDelete(req.params.id);
+    if (!reservation) return retour(res, '/dashboard/reservations', 'erreur', 'Réservation introuvable');
+    retour(res, '/dashboard/reservations', 'succes', `Réservation de ${reservation.clientName} supprimée`);
+  } catch (error) {
+    retour(res, '/dashboard/reservations', 'erreur', messageErreur(error));
   }
 });
 
