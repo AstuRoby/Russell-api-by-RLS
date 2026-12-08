@@ -1,0 +1,192 @@
+<%- include('partials/head') %>
+
+<header class="entete">
+  <nav>
+    <a href="/" class="logo">Port de Russell</a>
+    <ul>
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/dashboard">Tableau de bord</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="docs">
+  <h1>Documentation de l'API</h1>
+
+  <section class="carte">
+    <h2>Généralités</h2>
+    <ul>
+      <li>Les données sont échangées au format <strong>JSON</strong>
+          (en-tête <code>Content-Type: application/json</code>).</li>
+      <li>Toutes les routes, sauf <code>/login</code> et <code>/logout</code>,
+          nécessitent d'être <strong>connecté</strong>.</li>
+      <li>Après connexion, le jeton est envoyé automatiquement par le cookie <code>token</code>,
+          ou peut être passé dans l'en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>.</li>
+      <li>Le jeton est valable <strong>24 heures</strong>.</li>
+    </ul>
+
+    <h3>Codes de réponse</h3>
+    <table>
+      <tbody>
+        <tr><td><code>200</code></td><td>Succès</td></tr>
+        <tr><td><code>201</code></td><td>Ressource créée</td></tr>
+        <tr><td><code>204</code></td><td>Ressource supprimée (pas de contenu)</td></tr>
+        <tr><td><code>400</code></td><td>Données invalides (le message précise lesquelles)</td></tr>
+        <tr><td><code>401</code></td><td>Non connecté, ou e-mail / mot de passe incorrect</td></tr>
+        <tr><td><code>404</code></td><td>Ressource introuvable</td></tr>
+        <tr><td><code>409</code></td><td>Doublon (numéro de catway ou e-mail déjà utilisé)</td></tr>
+        <tr><td><code>500</code></td><td>Erreur serveur</td></tr>
+      </tbody>
+    </table>
+    <p>En cas d'erreur, la réponse a la forme : <code>{ "message": "Description de l'erreur" }</code></p>
+  </section>
+
+  <section class="carte">
+    <h2>Authentification</h2>
+    <table>
+      <thead><tr><th>Méthode</th><th>Adresse</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="methode post">POST</span></td>
+          <td><code>/login</code></td>
+          <td>Connexion. Corps : <code>{ "email", "password" }</code>.
+              Dépose le cookie <code>token</code> et renvoie <code>{ "message", "user": { "username", "email" } }</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/logout</code></td>
+          <td>Déconnexion : supprime le cookie et redirige vers l'accueil.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="carte">
+    <h2>Catways</h2>
+    <p>Un catway : <code>{ "catwayNumber": 1, "catwayType": "short", "catwayState": "bon état" }</code>.
+       <code>catwayNumber</code> est unique, <code>catwayType</code> vaut <code>"long"</code> ou <code>"short"</code>.
+       Dans les adresses, <code>:id</code> est le <strong>numéro</strong> du catway.</p>
+    <table>
+      <thead><tr><th>Méthode</th><th>Adresse</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/catways</code></td>
+          <td>Liste de tous les catways, triés par numéro.</td>
+        </tr>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/catways/:id</code></td>
+          <td>Détail d'un catway.</td>
+        </tr>
+        <tr>
+          <td><span class="methode post">POST</span></td>
+          <td><code>/catways</code></td>
+          <td>Création. Corps : <code>{ "catwayNumber", "catwayType", "catwayState" }</code> (tous obligatoires). Réponse <code>201</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode put">PUT</span></td>
+          <td><code>/catways/:id</code></td>
+          <td>Modifie <strong>uniquement l'état</strong>. Corps : <code>{ "catwayState" }</code>.
+              Envoyer <code>catwayNumber</code> ou <code>catwayType</code> renvoie une erreur <code>400</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode delete">DELETE</span></td>
+          <td><code>/catways/:id</code></td>
+          <td>Suppression. Réponse <code>204</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="carte">
+    <h2>Réservations</h2>
+    <p>Une réservation : <code>{ "catwayNumber", "clientName", "boatName", "startDate", "endDate" }</code>.
+       Les dates sont au format ISO (<code>"2026-06-01"</code>) et la fin doit être après le début.
+       Les réservations sont une sous-ressource du catway : <code>:id</code> est le numéro du catway,
+       <code>:idReservation</code> est l'identifiant <code>_id</code> de la réservation.</p>
+    <table>
+      <thead><tr><th>Méthode</th><th>Adresse</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/catways/:id/reservations</code></td>
+          <td>Réservations du catway, triées par date de début.</td>
+        </tr>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/catways/:id/reservations/:idReservation</code></td>
+          <td>Détail d'une réservation.</td>
+        </tr>
+        <tr>
+          <td><span class="methode post">POST</span></td>
+          <td><code>/catways/:id/reservations</code></td>
+          <td>Création. Corps : <code>{ "clientName", "boatName", "startDate", "endDate" }</code>
+              (le numéro de catway est pris dans l'adresse). Réponse <code>201</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode put">PUT</span></td>
+          <td><code>/catways/:id/reservations/:idReservation</code></td>
+          <td>Modification. Corps : un ou plusieurs champs parmi
+              <code>clientName</code>, <code>boatName</code>, <code>startDate</code>, <code>endDate</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode delete">DELETE</span></td>
+          <td><code>/catways/:id/reservations/:idReservation</code></td>
+          <td>Suppression. Réponse <code>204</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="carte">
+    <h2>Utilisateurs</h2>
+    <p>Un utilisateur : <code>{ "username", "email", "password" }</code>.
+       L'e-mail est unique, le mot de passe fait au moins 8 caractères et n'est
+       <strong>jamais renvoyé</strong> (il est stocké haché).
+       Dans les adresses, <code>:email</code> est l'adresse e-mail de l'utilisateur.</p>
+    <table>
+      <thead><tr><th>Méthode</th><th>Adresse</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/users</code></td>
+          <td>Liste des utilisateurs.</td>
+        </tr>
+        <tr>
+          <td><span class="methode get">GET</span></td>
+          <td><code>/users/:email</code></td>
+          <td>Détail d'un utilisateur.</td>
+        </tr>
+        <tr>
+          <td><span class="methode post">POST</span></td>
+          <td><code>/users</code></td>
+          <td>Création. Corps : <code>{ "username", "email", "password" }</code> (tous obligatoires). Réponse <code>201</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode put">PUT</span></td>
+          <td><code>/users/:email</code></td>
+          <td>Modification. Corps : un ou plusieurs champs parmi <code>username</code>, <code>email</code>, <code>password</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="methode delete">DELETE</span></td>
+          <td><code>/users/:email</code></td>
+          <td>Suppression. Réponse <code>204</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="carte">
+    <h2>Exemple complet (avec curl)</h2>
+<pre><code># 1. Connexion : le cookie est enregistré dans le fichier cookies.txt
+curl -c cookies.txt -H "Content-Type: application/json" \
+     -d '{"email":"admin@russell.fr","password":"..."}' \
+     http://localhost:3000/login
+
+# 2. Appel d'une route protégée avec ce cookie
+curl -b cookies.txt http://localhost:3000/catways/1/reservations</code></pre>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

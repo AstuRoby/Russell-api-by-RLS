@@ -177,3 +177,47 @@ td.actions {
   gap: 0.8rem; 
   align-items: center; 
 }
+/* Documentation */
+.docs code { 
+  background: #eef3f8; 
+  padding: 0.1rem 0.3rem; 
+  border-radius: 3px; 
+  font-size: 0.9rem; 
+}
+.docs pre { 
+  background: #1d2b3a; 
+  color: #e8eef4; 
+  padding: 1rem; 
+  border-radius: 6px; 
+  overflow-x: auto;
+}
+.docs pre code { 
+  background: none; 
+  color: inherit; 
+  padding: 0; 
+}
+.docs td:first-child { 
+  width: 90px; 
+}
+.methode {
+  display: inline-block;
+  min-width: 64px;
+  text-align: center;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.methode.get { 
+  background: #1e7d46; 
+}
+.methode.post { 
+  background: #0b6aa8; 
+}
+.methode.put { 
+  background: #b26b00; 
+}
+.methode.delete { 
+  background: #a12622; 
+}

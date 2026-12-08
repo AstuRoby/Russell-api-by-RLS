@@ -312,5 +312,11 @@ router.post('/dashboard/users/:email/supprimer', verifierConnexionPage, async (r
     retour(res, '/dashboard/users', 'erreur', messageErreur(error));
   }
 });
+/**
+ * GET /docs : documentation de l'API (page publique)
+ */
+router.get('/docs', (req, res) => {
+  res.render('docs', { titre: "Documentation de l'API" });
+});
 
 module.exports = router;
