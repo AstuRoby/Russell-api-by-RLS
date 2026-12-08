@@ -3,7 +3,7 @@ const express = require('express');
 const connectDB = require('./config/db'); // nouveau
 const catwaysRoutes = require('./routes/catways');
 const reservationsRoutes = require('./routes/reservations');
-
+const usersRoutes = require('./routes/users');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +20,9 @@ app.use('/catways', catwaysRoutes);
 
 // Toutes les routes qui commencent par /catways/:id/reservations sont gérées dans routes/reservations.js
 app.use('/catways/:id/reservations', reservationsRoutes);
+
+// Toutes les routes qui commencent par /users sont gérées dans routes/users.js
+app.use('/users', usersRoutes);
 
 // On se connecte d'abord à la base, puis on démarre le serveur
 connectDB().then(() => {
