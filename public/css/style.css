@@ -86,3 +86,58 @@ footer {
   color: #5b6b7b; 
   font-size: 0.9rem; 
 }
+/* Menu */
+.entete { background: #0b3d63; }
+.entete nav {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.entete a { 
+  color: #fff; 
+  text-decoration: none; 
+}
+.entete a:hover { 
+  text-decoration: underline; 
+}
+.entete .logo { 
+  font-weight: 700; 
+  font-size: 1.1rem; 
+}
+.entete ul { 
+  list-style: none; 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 1rem; 
+  margin: 0; 
+  padding: 0; 
+}
+.entete .deconnexion { 
+  color: #ffd27a; 
+}
+
+/* Espace entre les cartes */
+.carte + .carte { 
+  margin-top: 1.5rem; 
+}
+
+/* Tableaux */
+table { 
+  width: 100%; 
+  border-collapse: collapse; 
+}
+th, td { 
+  text-align: left; 
+  padding: 0.6rem; 
+  border-bottom: 
+  1px solid #dde5ee; 
+}
+th { 
+  background: #eef3f8; 
+  color: #0b3d63; 
+}

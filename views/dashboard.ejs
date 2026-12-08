@@ -1,4 +1,5 @@
 <%- include('partials/head') %>
+<%- include('partials/menu') %>
 
 <main>
   <h1>Tableau de bord</h1>
@@ -6,7 +7,37 @@
   <section class="carte">
     <p>Bonjour <strong><%= user.username %></strong> (<%= user.email %>)</p>
     <p>Nous sommes le <%= dateDuJour %>.</p>
-    <p><a href="/logout">Se déconnecter</a></p>
+  </section>
+
+  <section class="carte">
+    <h2>Réservations en cours</h2>
+
+    <% if (reservationsEnCours.length === 0) { %>
+      <p>Aucune réservation en cours aujourd'hui.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Catway</th>
+            <th>Client</th>
+            <th>Bateau</th>
+            <th>Début</th>
+            <th>Fin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reservationsEnCours.forEach((r) => { %>
+            <tr>
+              <td><%= r.catwayNumber %></td>
+              <td><%= r.clientName %></td>
+              <td><%= r.boatName %></td>
+              <td><%= r.startDate.toLocaleDateString('fr-FR') %></td>
+              <td><%= r.endDate.toLocaleDateString('fr-FR') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
   </section>
 </main>
 
