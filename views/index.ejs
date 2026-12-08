@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+
+<main class="accueil">
+  <section class="presentation">
+    <h1>Port de plaisance de Russell</h1>
+    <p>
+      Application de gestion de la capitainerie : suivi des catways
+      (appontements), des réservations des plaisanciers et des utilisateurs.
+    </p>
+    <p><a href="/docs">Consulter la documentation de l'API</a></p>
+  </section>
+
+  <section class="carte">
+    <h2>Connexion</h2>
+
+    <% if (erreur) { %>
+      <p class="erreur"><%= erreur %></p>
+    <% } %>
+
+    <form method="POST" action="/login">
+      <label for="email">Adresse e-mail</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" name="password" required>
+
+      <button type="submit">Se connecter</button>
+    </form>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

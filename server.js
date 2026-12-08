@@ -7,18 +7,25 @@ const usersRoutes = require('./routes/users');
 const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/auth');
 const verifierConnexion = require('./middleware/auth');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Moteur de modèles : les pages sont dans le dossier "views"
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
 // 1. Outils qui préparent chaque requête (toujours en premier)
+app.use(express.urlencoded({ extended: false })); // lit les formulaires HTML -> req.body
+app.use(express.static(path.join(__dirname, 'public'))); // fichiers publics (CSS, images)
 app.use(express.json());   // lit le JSON du corps de la requête -> req.body
 app.use(cookieParser());   // lit les cookies -> req.cookies
 
-// 2. Routes publiques
+// Page d'accueil : présentation, formulaire de connexion, lien vers la documentation
 app.get('/', (req, res) => {
-  res.send('Bonjour, port de plaisance de Russell !');
-});
+  res.render('index', { titre: 'Accueil', erreur: null });
+});;
 
 // Connexion / déconnexion : accessibles sans être connecté
 app.use(authRoutes);
