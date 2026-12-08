@@ -3,6 +3,7 @@ const { verifierConnexionPage } = require('../middleware/auth');
 const Reservation = require('../models/reservation');
 const Catway = require('../models/catway');
 const mongoose = require('mongoose');
+const User = require('../models/user');
 
 const router = express.Router();
 
@@ -219,6 +220,96 @@ router.post('/dashboard/reservations/:id/supprimer', verifierConnexionPage, asyn
     retour(res, '/dashboard/reservations', 'succes', `Réservation de ${reservation.clientName} supprimée`);
   } catch (error) {
     retour(res, '/dashboard/reservations', 'erreur', messageErreur(error));
+  }
+});
+/**
+ * GET /dashboard/users : liste des utilisateurs et formulaire de création
+ */
+router.get('/dashboard/users', verifierConnexionPage, async (req, res) => {
+  try {
+    const users = await User.find().sort({ username: 1 });
+    res.render('users', {
+      titre: 'Utilisateurs',
+      users,
+      moi: req.user,
+      succes: req.query.succes,
+      erreur: req.query.erreur
+    });
+  } catch (error) {
+    res.status(500).send('Erreur serveur');
+  }
+});
+
+/**
+ * POST /dashboard/users : création d'un utilisateur
+ */
+router.post('/dashboard/users', verifierConnexionPage, async (req, res) => {
+  const { username, email, password } = req.body;
+  try {
+    await User.create({ username, email, password });
+    retour(res, '/dashboard/users', 'succes', `Utilisateur ${username} créé`);
+  } catch (error) {
+    retour(res, '/dashboard/users', 'erreur', messageErreur(error));
+  }
+});
+
+/**
+ * GET /dashboard/users/:email : détail d'un utilisateur et formulaire de modification
+ */
+router.get('/dashboard/users/:email', verifierConnexionPage, async (req, res) => {
+  try {
+    const user = await User.findOne({ email: String(req.params.email).toLowerCase() });
+    if (!user) return retour(res, '/dashboard/users', 'erreur', 'Utilisateur introuvable');
+
+    res.render('user', {
+      titre: "Détail de l'utilisateur",
+      user,
+      erreur: req.query.erreur
+    });
+  } catch (error) {
+    res.status(500).send('Erreur serveur');
+  }
+});
+
+/**
+ * POST /dashboard/users/:email/modifier : modification d'un utilisateur
+ * (mot de passe inchangé si le champ est laissé vide)
+ */
+router.post('/dashboard/users/:email/modifier', verifierConnexionPage, async (req, res) => {
+  const page = `/dashboard/users/${encodeURIComponent(req.params.email)}`;
+  try {
+    const user = await User.findOne({ email: String(req.params.email).toLowerCase() });
+    if (!user) return retour(res, '/dashboard/users', 'erreur', 'Utilisateur introuvable');
+
+    const { username, email, password } = req.body;
+    user.username = username;
+    user.email = email;
+    if (password) user.password = password; // haché par le hook pre('save')
+
+    await user.save();
+    retour(res, '/dashboard/users', 'succes', `Utilisateur ${user.username} modifié`);
+  } catch (error) {
+    retour(res, page, 'erreur', messageErreur(error));
+  }
+});
+
+/**
+ * POST /dashboard/users/:email/supprimer : suppression d'un utilisateur
+ * (impossible de supprimer son propre compte)
+ */
+router.post('/dashboard/users/:email/supprimer', verifierConnexionPage, async (req, res) => {
+  const email = String(req.params.email).toLowerCase();
+
+  if (email === req.user.email) {
+    return retour(res, '/dashboard/users', 'erreur', 'Vous ne pouvez pas supprimer votre propre compte');
+  }
+
+  try {
+    const user = await User.findOneAndDelete({ email });
+    if (!user) return retour(res, '/dashboard/users', 'erreur', 'Utilisateur introuvable');
+    retour(res, '/dashboard/users', 'succes', `Utilisateur ${user.username} supprimé`);
+  } catch (error) {
+    retour(res, '/dashboard/users', 'erreur', messageErreur(error));
   }
 });
 
