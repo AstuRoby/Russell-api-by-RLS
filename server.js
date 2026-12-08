@@ -6,8 +6,9 @@ const reservationsRoutes = require('./routes/reservations');
 const usersRoutes = require('./routes/users');
 const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/auth');
-const verifierConnexion = require('./middleware/auth');
+const { verifierConnexion } = require('./middleware/auth');
 const path = require('path');
+const pagesRoutes = require('./routes/pages');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,6 +23,8 @@ app.use(express.static(path.join(__dirname, 'public'))); // fichiers publics (CS
 app.use(express.json());   // lit le JSON du corps de la requête -> req.body
 app.use(cookieParser());   // lit les cookies -> req.cookies
 
+
+
 // Page d'accueil : présentation, formulaire de connexion, lien vers la documentation
 app.get('/', (req, res) => {
   res.render('index', { titre: 'Accueil', erreur: null });
@@ -29,6 +32,9 @@ app.get('/', (req, res) => {
 
 // Connexion / déconnexion : accessibles sans être connecté
 app.use(authRoutes);
+
+// Pages du site (chacune vérifie elle-même la connexion)
+app.use(pagesRoutes);
 
 // 3. Routes protégées : verifierConnexion passe toujours avant les routes
 app.use('/catways/:id/reservations', verifierConnexion, reservationsRoutes);

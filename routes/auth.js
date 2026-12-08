@@ -6,12 +6,23 @@ const router = express.Router();
 
 /**
  * POST /login : vérifie l'e-mail et le mot de passe, puis dépose le jeton dans un cookie.
+ * Depuis le formulaire : redirige vers /dashboard (ou réaffiche l'accueil avec l'erreur).
+ * Depuis un client API (JSON) : répond en JSON.
  */
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
+  const depuisFormulaire = !req.is('application/json');
+
+  // Répond par une erreur, au bon format selon l'origine de la requête
+  const refuser = (statut, message) => {
+    if (depuisFormulaire) {
+      return res.status(statut).render('index', { titre: 'Accueil', erreur: message });
+    }
+    return res.status(statut).json({ message });
+  };
 
   if (!email || !password) {
-    return res.status(400).json({ message: 'E-mail et mot de passe obligatoires' });
+    return refuser(400, 'E-mail et mot de passe obligatoires');
   }
 
   try {
@@ -19,7 +30,7 @@ router.post('/login', async (req, res) => {
     const user = await User.findOne({ email: String(email).toLowerCase() }).select('+password');
 
     if (!user || !(await user.verifierMotDePasse(String(password)))) {
-      return res.status(401).json({ message: 'E-mail ou mot de passe incorrect' });
+      return refuser(401, 'E-mail ou mot de passe incorrect');
     }
 
     const token = jwt.sign(
@@ -29,24 +40,24 @@ router.post('/login', async (req, res) => {
     );
 
     res.cookie('token', token, {
-      httpOnly: true, // le JavaScript de la page ne peut pas lire le cookie
-      sameSite: 'lax', // le cookie n'est pas envoyé par des sites étrangers
-      secure: process.env.NODE_ENV === 'production', // HTTPS obligatoire une fois en ligne
-      maxAge: 24 * 60 * 60 * 1000 // 24 heures, en millisecondes
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 24 * 60 * 60 * 1000
     });
 
+    if (depuisFormulaire) return res.redirect('/dashboard');
     res.json({ message: 'Connexion réussie', user: { username: user.username, email: user.email } });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur serveur' });
+    refuser(500, 'Erreur serveur');
   }
 });
 
 /**
- * GET /logout : supprime le cookie, l'utilisateur est déconnecté.
+ * GET /logout : supprime le cookie et renvoie vers la page d'accueil.
  */
 router.get('/logout', (req, res) => {
   res.clearCookie('token');
-  res.json({ message: 'Déconnexion réussie' });
+  res.redirect('/');
 });
-
 module.exports = router;

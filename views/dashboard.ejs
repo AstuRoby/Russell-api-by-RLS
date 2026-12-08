@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+
+<main>
+  <h1>Tableau de bord</h1>
+
+  <section class="carte">
+    <p>Bonjour <strong><%= user.username %></strong> (<%= user.email %>)</p>
+    <p>Nous sommes le <%= dateDuJour %>.</p>
+    <p><a href="/logout">Se déconnecter</a></p>
+  </section>
+</main>
+
+<%- include('partials/footer') %>
