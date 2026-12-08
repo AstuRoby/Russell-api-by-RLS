@@ -1,0 +1,64 @@
+<%- include('partials/head') %>
+<%- include('partials/menu') %>
+
+<main>
+  <h1>Gestion des catways</h1>
+
+  <% if (succes) { %><p class="succes"><%= succes %></p><% } %>
+  <% if (erreur) { %><p class="erreur"><%= erreur %></p><% } %>
+
+  <section class="carte">
+    <h2>Ajouter un catway</h2>
+    <form method="POST" action="/dashboard/catways">
+      <label for="catwayNumber">Numéro</label>
+      <input type="number" id="catwayNumber" name="catwayNumber" min="1" required>
+
+      <label for="catwayType">Type</label>
+      <select id="catwayType" name="catwayType" required>
+        <option value="short">short (court)</option>
+        <option value="long">long</option>
+      </select>
+
+      <label for="catwayState">État</label>
+      <input type="text" id="catwayState" name="catwayState" required>
+
+      <button type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="carte">
+    <h2>Liste des catways (<%= catways.length %>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Type</th>
+          <th>État</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% catways.forEach((c) => { %>
+          <tr>
+            <td><%= c.catwayNumber %></td>
+            <td><%= c.catwayType %></td>
+            <td>
+              <form method="POST" action="/dashboard/catways/<%= c.catwayNumber %>/modifier" class="en-ligne">
+                <input type="text" name="catwayState" value="<%= c.catwayState %>" required>
+                <button type="submit">Modifier</button>
+              </form>
+            </td>
+            <td>
+              <form method="POST" action="/dashboard/catways/<%= c.catwayNumber %>/supprimer" class="en-ligne"
+                    onsubmit="return confirm('Supprimer le catway n°<%= c.catwayNumber %> ?');">
+                <button type="submit" class="danger">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -141,3 +141,33 @@ th {
   background: #eef3f8; 
   color: #0b3d63; 
 }
+/* Message de réussite */
+.succes {
+  background: #e7f6ec;
+  color: #1e6b3a;
+  padding: 0.6rem;
+  border-radius: 4px;
+}
+
+/* Formulaires sur une ligne (dans les tableaux) */
+form.en-ligne { 
+  flex-direction: row; 
+  align-items: center; 
+  gap: 0.5rem; 
+}
+form.en-ligne input { 
+  flex: 1; 
+  min-width: 0; 
+}
+form.en-ligne button { 
+  margin-top: 0; 
+  padding: 0.5rem 0.8rem; 
+}
+
+/* Bouton de suppression */
+button.danger { 
+  background: #a12622; 
+}
+button.danger:hover { 
+  background: #c9302c;
+}
